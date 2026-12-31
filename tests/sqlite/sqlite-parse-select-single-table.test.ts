@@ -2126,6 +2126,55 @@ describe('sqlite-Test simple select statements', () => {
 		assert.deepStrictEqual(actual.right, expected);
 	});
 
+	it('SELECT value BETWEEN 1 AND 10 AS value_is_between, id BETWEEN 1 AND 10 AS id_is_between...', () => {
+		const sql = `
+			SELECT 
+				value BETWEEN 1 AND 10 AS value_is_between,
+				id BETWEEN 1 AND 10 AS id_is_between,
+				id BETWEEN value AND 10 as id_is_between_value_and_10,
+				id BETWEEN 10 AND value as id_is_between_10_and_value
+			FROM mytable1 WHERE id = 2`;
+
+		const actual = parseSql(sql, sqliteDbSchema);
+		const expected: SchemaDef = {
+			sql,
+			queryType: 'Select',
+			multipleRowsResult: false,
+			columns: [
+				{
+					name: 'value_is_between',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+				{
+					name: 'id_is_between',
+					type: 'INTEGER',
+					notNull: true,
+					table: ''
+				},
+				{
+					name: 'id_is_between_value_and_10',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+				{
+					name: 'id_is_between_10_and_value',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+			],
+			parameters: []
+		};
+
+		if (isLeft(actual)) {
+			assert.fail(`Shouldn't return an error: ${actual.left.description}`);
+		}
+		assert.deepStrictEqual(actual.right, expected);
+	});
+
 	it('SELECT "id", "mytable1"."value" from "mytable1" where "mytable1"."id" = 0', async () => {
 		const sql = 'SELECT "id", "mytable1"."value" from "mytable1" where "mytable1"."id" = 0;';
 
