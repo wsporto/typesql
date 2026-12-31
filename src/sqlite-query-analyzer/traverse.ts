@@ -815,7 +815,11 @@ function traverse_expr(expr: ExprContext, traverseContext: TraverseContext): Typ
 			type1: between1.type,
 			type2: between2.type
 		});
-		return exprType;
+		return {
+			...exprType,
+			notNull: exprType.notNull && between1.notNull && between2.notNull,
+			table: ''
+		};
 	}
 	if (expr.OR_() || expr.AND_()) {
 		const expr1 = expr.expr(0);
