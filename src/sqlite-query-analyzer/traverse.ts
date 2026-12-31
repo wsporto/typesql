@@ -1934,10 +1934,6 @@ function getJoinKeywordParsedAsAlias(table_or_subquery: Table_or_subqueryContext
 }
 
 function isAgregateFunction(result_column: Result_columnContext) {
-	if (result_column.expr()?.over_clause() != null) {
-		//window function isMultipleRow = true
-		return false;
-	}
 	const expr = result_column.expr();
 	const isAgreg = expr && isAgregateFunctionExpr(expr);
 	return isAgreg;
@@ -1948,6 +1944,10 @@ function isAgregateFunctionExpr(expr: ExprContext) {
 	const isAgrr = expr.expr_list().some((expr) => isAgregateFunctionExpr(expr));
 	if (isAgrr) {
 		return isAgrr;
+	}
+	if (expr.over_clause() != null) {
+		//window function isMultipleRow = true
+		return false;
 	}
 	const function_name = expr.function_name()?.getText().toLowerCase();
 	if (function_name === 'max' || function_name === 'min') {

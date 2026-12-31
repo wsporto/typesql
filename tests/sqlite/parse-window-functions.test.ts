@@ -233,4 +233,34 @@ describe('sqlite-parse-window-functions', () => {
 		}
 		assert.deepStrictEqual(actual.right, expected);
 	});
+
+	//a window function keeps every row, also when it is only a part of the column expression
+	const multipleRowsQueries = [
+		'SELECT id, value * 1.0 / SUM(value) OVER() AS share FROM mytable1',
+		'SELECT id, COALESCE(SUM(value) OVER(), 0) AS total FROM mytable1'
+	];
+	multipleRowsQueries.forEach((sql) => {
+		it(`multipleRowsResult = true: ${sql}`, () => {
+			const actual = parseSql(sql, sqliteDbSchema);
+			if (isLeft(actual)) {
+				assert.fail(`Shouldn't return an error: ${actual.left.description}`);
+			}
+			assert.deepStrictEqual(actual.right.multipleRowsResult, true);
+		});
+	});
+
+	//an aggregate function without GROUP BY returns one row, also next to or inside a window function
+	const singleRowQueries = [
+		'SELECT SUM(value) - MAX(id) OVER() AS result FROM mytable1',
+		'SELECT SUM(COUNT(*)) OVER() AS total FROM mytable1'
+	];
+	singleRowQueries.forEach((sql) => {
+		it(`multipleRowsResult = false: ${sql}`, () => {
+			const actual = parseSql(sql, sqliteDbSchema);
+			if (isLeft(actual)) {
+				assert.fail(`Shouldn't return an error: ${actual.left.description}`);
+			}
+			assert.deepStrictEqual(actual.right.multipleRowsResult, false);
+		});
+	});
 });
