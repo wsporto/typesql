@@ -721,7 +721,7 @@ function traverse_expr(expr: ExprContext, traverseContext: TraverseContext): Typ
 		return {
 			name: resultType.name,
 			type: resultType,
-			notNull: true,
+			notNull: typeLeft.notNull && typeRight.notNull,
 			table: resultType.table || ''
 		};
 	}
@@ -782,11 +782,11 @@ function traverse_expr(expr: ExprContext, traverseContext: TraverseContext): Typ
 			type1: typeLeft.type,
 			type2: typeRight.type
 		});
-		const type = freshVar(expr.getText(), '?');
+		const type = freshVar(expr.getText(), 'INTEGER');
 		return {
 			name: type.name,
 			type: type,
-			notNull: true,
+			notNull: typeLeft.notNull && typeRight.notNull,
 			table: type.table || ''
 		};
 	}

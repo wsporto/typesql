@@ -1149,7 +1149,7 @@ describe('sqlite-Test simple select statements', () => {
 				{
 					name: 'bigger',
 					type: 'INTEGER',
-					notNull: true,
+					notNull: false,
 					table: ''
 				}
 			],
@@ -2025,6 +2025,97 @@ describe('sqlite-Test simple select statements', () => {
 					notNull: true,
 					table: ''
 				}
+			],
+			parameters: []
+		};
+
+		if (isLeft(actual)) {
+			assert.fail(`Shouldn't return an error: ${actual.left.description}`);
+		}
+		assert.deepStrictEqual(actual.right, expected);
+	});
+
+	it('SELECT value < id AS value_is_less_than, id < value AS id_is_less_than ...', () => {
+		const sql = `
+			SELECT 
+				value < id AS value_is_less_than,
+				id < value AS id_is_less_than,
+				value < 10 AS value_is_less_than_literal, 
+				id < 10 AS id_is_less_than_literal, 
+				10 < value AS literal_is_less_than_value, 
+				10 < id AS literal_is_less_than_id,
+				value = 5 AS value_is_equal,
+				id = 5 AS id_is_equal,
+				5 = value AS literal_is_equal_to_value,
+				5 = id AS literal_is_equal_to_id
+			FROM mytable1 WHERE id = 2`;
+
+		const actual = parseSql(sql, sqliteDbSchema);
+		const expected: SchemaDef = {
+			sql,
+			queryType: 'Select',
+			multipleRowsResult: false,
+			columns: [
+				{
+					name: 'value_is_less_than',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+				{
+					name: 'id_is_less_than',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+				{
+					name: 'value_is_less_than_literal',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+				{
+					name: 'id_is_less_than_literal',
+					type: 'INTEGER',
+					notNull: true,
+					table: ''
+				},
+				{
+					name: 'literal_is_less_than_value',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+				{
+					name: 'literal_is_less_than_id',
+					type: 'INTEGER',
+					notNull: true,
+					table: ''
+				},
+				{
+					name: 'value_is_equal',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+				{
+					name: 'id_is_equal',
+					type: 'INTEGER',
+					notNull: true,
+					table: ''
+				},
+				{
+					name: 'literal_is_equal_to_value',
+					type: 'INTEGER',
+					notNull: false,
+					table: ''
+				},
+				{
+					name: 'literal_is_equal_to_id',
+					type: 'INTEGER',
+					notNull: true,
+					table: ''
+				},
 			],
 			parameters: []
 		};
